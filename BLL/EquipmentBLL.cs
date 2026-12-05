@@ -1,40 +1,86 @@
-﻿using System.Collections.Generic;
-using DAL;
+﻿using AutoMapper;
+using BL.MappingProfiles;
+using DTOs;
 using Entities;
+using Microsoft.Extensions.Logging.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace BL
+namespace BLL
 {
     public class EquipmentBL
     {
-        private readonly EquipmentDAL equipmentDAL = new EquipmentDAL();
-
-        public List<Equipment> GetAll()
+        public bool AddEquipment(EquipmentDTO equipmentDTO)
         {
-            return equipmentDAL.GetAll();
+            if (string.IsNullOrWhiteSpace(equipmentDTO.Name) || equipmentDTO.PricePerDay < 0)
+            {
+                return false;
+            }
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<EquipmentMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Equipment entity = mapper.Map<Equipment>(equipmentDTO);
+
+            return new DAL.EquipmentDAL().Add(entity) != null;
         }
 
-        public Equipment GetById(int id)
+        public IEnumerable<EquipmentDTO> GetAllEquipments()
         {
-            return equipmentDAL.GetById(id);
+            List<Equipment> entitiesList = new DAL.EquipmentDAL().GetAll() ?? new List<Equipment>();
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<EquipmentMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            var DTOs = entitiesList.Select(a => mapper.Map<EquipmentDTO>(a));
+            return DTOs;
         }
 
-        public Equipment Add(Equipment newEquipment)
+        public EquipmentDTO? GetEquipmentById(int id)
         {
-            {            if (newEquipment == null || string.IsNullOrWhiteSpace(newEquipment.Name) || newEquipment.DailyPrice < 0)
-
+            Equipment? entity = new DAL.EquipmentDAL().GetById(id);
+            if (entity == null)
+            {
                 return null;
             }
-            return equipmentDAL.Add(newEquipment);
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<EquipmentMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            return mapper.Map<EquipmentDTO>(entity);
         }
 
-        public bool Update(int id, Equipment updatedEquipment)
+        public bool UpdateEquipment(int id, EquipmentDTO equipmentDTO)
         {
-            return equipmentDAL.Update(id, updatedEquipment);
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<EquipmentMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Equipment entity = mapper.Map<Equipment>(equipmentDTO);
+
+            return new DAL.EquipmentDAL().Update(id, entity);
         }
 
-        public bool Delete(int id)
+        public bool DeleteEquipment(int id)
         {
-            return equipmentDAL.Delete(id);
+            return new DAL.EquipmentDAL().Delete(id);
         }
     }
 }

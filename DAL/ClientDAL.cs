@@ -7,7 +7,7 @@ namespace DAL
 {
     public class ClientDAL
     {
-        public List<Client> GetAll()
+        public List<Client>? GetAll()
         {
             try
             {
@@ -23,7 +23,7 @@ namespace DAL
             }
         }
 
-        public Client GetById(int id)
+        public Client? GetById(int id)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace DAL
             }
         }
 
-        public Client Add(Client newClient)
+        public Client? Add(Client newClient)
         {
             try
             {
@@ -63,7 +63,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Client existingClient = context.Clients.Find(id);
+                    Client? existingClient = context.Clients.Find(id);
                     if (existingClient == null)
                     {
                         return false;
@@ -90,7 +90,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Client client = context.Clients.Find(id);
+                    Client? client = context.Clients.Find(id);
                     if (client == null)
                     {
                         return false;

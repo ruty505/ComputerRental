@@ -1,5 +1,6 @@
-﻿using BL;
-using Entities;
+﻿
+using BLL;
+using DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MyProjectWebApi.Controllers
@@ -8,27 +9,21 @@ namespace MyProjectWebApi.Controllers
     [ApiController]
     public class ClientController : ControllerBase
     {
-        private readonly ClientBL clientBL = new ClientBL();
-
+        ClientBL clientBL = new ClientBL();
         // GET: api/Client
         [HttpGet]
-        public ActionResult<IEnumerable<Client>> Get()
+        public ActionResult<IEnumerable<ClientDTO>> Get()
         {
-            List<Client> clients = clientBL.GetAll();
-            if (clients == null)
-            {
-                //מחזיר סטטוס 500 ("שגיאת שרת")
-                return StatusCode(500);
-            }
+            IEnumerable<ClientDTO> clients = clientBL.GetAllClients();
             //מחזיר סטטוס 200 ("הכל תקין")
             return Ok(clients);
         }
 
         // GET api/Client/5
         [HttpGet("{id}")]
-        public ActionResult<Client> Get(int id)
+        public ActionResult<ClientDTO> Get(int id)
         {
-            Client client = clientBL.GetById(id);
+            ClientDTO? client = clientBL.GetClientById(id);
             if (client == null)
             {
                 //מחזיר סטטוס 404 ("לא נמצא")
@@ -39,22 +34,22 @@ namespace MyProjectWebApi.Controllers
 
         // POST api/Client
         [HttpPost]
-        public ActionResult<Client> Post([FromBody] Client newClient)
+        public IActionResult Post([FromBody] ClientDTO newClient)
         {
-            Client created = clientBL.Add(newClient);
-            if (created == null)
+            bool success = clientBL.AddClient(newClient);
+            if (!success)
             {
                 //מחזיר סטטוס 400 ("הבקשה שגויה")
                 return BadRequest();
             }
-            return Ok(created);
+            return Ok();
         }
 
         // PUT api/Client/5
         [HttpPut("{id}")]
-        public IActionResult Put(int id, [FromBody] Client updatedClient)
+        public IActionResult Put(int id, [FromBody] ClientDTO updatedClient)
         {
-            bool success = clientBL.Update(id, updatedClient);
+            bool success = clientBL.UpdateClient(id, updatedClient);
             if (!success)
             {
                 return NotFound();
@@ -67,7 +62,7 @@ namespace MyProjectWebApi.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            bool success = clientBL.Delete(id);
+            bool success = clientBL.DeleteClient(id);
             if (!success)
             {
                 return NotFound();

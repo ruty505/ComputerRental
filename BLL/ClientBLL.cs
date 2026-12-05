@@ -1,40 +1,82 @@
-﻿using System.Collections.Generic;
-using DAL;
+﻿using AutoMapper;
+using BL.MappingProfiles;
+using DTOs;
 using Entities;
+using Microsoft.Extensions.Logging.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace BL
+namespace BLL
 {
     public class ClientBL
     {
-        private readonly ClientDAL clientDAL = new ClientDAL();
-
-        public List<Client> GetAll()
+        public bool AddClient(ClientDTO clientDTO)
         {
-            return clientDAL.GetAll();
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<ClientMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Client entity = mapper.Map<Client>(clientDTO);
+
+            return new DAL.ClientDAL().Add(entity) != null;
         }
 
-        public Client GetById(int id)
+        public IEnumerable<ClientDTO> GetAllClients()
         {
-            return clientDAL.GetById(id);
+            List<Client> entitiesList = new DAL.ClientDAL().GetAll() ?? new List<Client>();
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<ClientMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            var DTOs = entitiesList.Select(a => mapper.Map<ClientDTO>(a));
+            return DTOs;
         }
 
-        public Client Add(Client newClient)
+        public ClientDTO? GetClientById(int id)
         {
-            if (newClient == null || string.IsNullOrWhiteSpace(newClient.FirstName))
+            Client? entity = new DAL.ClientDAL().GetById(id);
+            if (entity == null)
             {
                 return null;
             }
-            return clientDAL.Add(newClient);
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<ClientMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            return mapper.Map<ClientDTO>(entity);
         }
 
-        public bool Update(int id, Client updatedClient)
+        public bool UpdateClient(int id, ClientDTO clientDTO)
         {
-            return clientDAL.Update(id, updatedClient);
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<ClientMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Client entity = mapper.Map<Client>(clientDTO);
+
+            return new DAL.ClientDAL().Update(id, entity);
         }
 
-        public bool Delete(int id)
+        public bool DeleteClient(int id)
         {
-            return clientDAL.Delete(id);
+            return new DAL.ClientDAL().Delete(id);
         }
     }
 }

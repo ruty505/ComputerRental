@@ -9,9 +9,9 @@ namespace DAL
 {
     public class MyDbContext : DbContext
     {
-        public DbSet<Client> Clients { get; set; }
-        public DbSet<Equipment> Equipments { get; set; }
-        public DbSet<Rental> Rentals { get; set; }
+        public DbSet<Client> Clients { get; set; } = null!;
+        public DbSet<Equipment> Equipments { get; set; } = null!;
+        public DbSet<Rental> Rentals { get; set; } = null!;
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)

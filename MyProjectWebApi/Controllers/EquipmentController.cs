@@ -1,5 +1,5 @@
-﻿using BL;
-using Entities;
+﻿using BLL;
+using DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MyProjectWebApi.Controllers
@@ -8,27 +8,22 @@ namespace MyProjectWebApi.Controllers
     [ApiController]
     public class EquipmentController : ControllerBase
     {
-        private readonly EquipmentBL equipmentBL = new EquipmentBL();
+        EquipmentBL equipmentBL = new EquipmentBL();
 
         // GET: api/Equipment
         [HttpGet]
-        public ActionResult<IEnumerable<Equipment>> Get()
+        public ActionResult<IEnumerable<EquipmentDTO>> Get()
         {
-            List<Equipment> equipments = equipmentBL.GetAll();
-            if (equipments == null)
-            {
-                //מחזיר סטטוס 500 ("שגיאת שרת")
-                return StatusCode(500);
-            }
+            IEnumerable<EquipmentDTO> equipments = equipmentBL.GetAllEquipments();
             //מחזיר סטטוס 200 ("הכל תקין")
             return Ok(equipments);
         }
 
         // GET api/Equipment/5
         [HttpGet("{id}")]
-        public ActionResult<Equipment> Get(int id)
+        public ActionResult<EquipmentDTO> Get(int id)
         {
-            Equipment equipment = equipmentBL.GetById(id);
+            EquipmentDTO? equipment = equipmentBL.GetEquipmentById(id);
             if (equipment == null)
             {
                 //מחזיר סטטוס 404 ("לא נמצא")
@@ -39,22 +34,22 @@ namespace MyProjectWebApi.Controllers
 
         // POST api/Equipment
         [HttpPost]
-        public ActionResult<Equipment> Post([FromBody] Equipment newEquipment)
+        public IActionResult Post([FromBody] EquipmentDTO newEquipment)
         {
-            Equipment created = equipmentBL.Add(newEquipment);
-            if (created == null)
+            bool success = equipmentBL.AddEquipment(newEquipment);
+            if (!success)
             {
                 //מחזיר סטטוס 400 ("הבקשה שגויה")
                 return BadRequest();
             }
-            return Ok(created);
+            return Ok();
         }
 
         // PUT api/Equipment/5
         [HttpPut("{id}")]
-        public IActionResult Put(int id, [FromBody] Equipment updatedEquipment)
+        public IActionResult Put(int id, [FromBody] EquipmentDTO updatedEquipment)
         {
-            bool success = equipmentBL.Update(id, updatedEquipment);
+            bool success = equipmentBL.UpdateEquipment(id, updatedEquipment);
             if (!success)
             {
                 return NotFound();
@@ -67,7 +62,7 @@ namespace MyProjectWebApi.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            bool success = equipmentBL.Delete(id);
+            bool success = equipmentBL.DeleteEquipment(id);
             if (!success)
             {
                 return NotFound();

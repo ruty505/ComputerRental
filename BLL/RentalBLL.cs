@@ -1,40 +1,86 @@
-﻿using System.Collections.Generic;
-using DAL;
+﻿using AutoMapper;
+using BL.MappingProfiles;
+using DTOs;
 using Entities;
+using Microsoft.Extensions.Logging.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace BL
+namespace BLL
 {
     public class RentalBL
     {
-        private readonly RentalDAL rentalDAL = new RentalDAL();
-
-        public List<Rental> GetAll()
+        public bool AddRental(RentalDTO rentalDTO)
         {
-            return rentalDAL.GetAll();
+            if (rentalDTO.ReturnDate < rentalDTO.StartDate)
+            {
+                return false;
+            }
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<RentalMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Rental entity = mapper.Map<Rental>(rentalDTO);
+
+            return new DAL.RentalDAL().Add(entity) != null;
         }
 
-        public Rental GetById(int id)
+        public IEnumerable<RentalDTO> GetAllRentals()
         {
-            return rentalDAL.GetById(id);
+            List<Rental> entitiesList = new DAL.RentalDAL().GetAll() ?? new List<Rental>();
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<RentalMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            var DTOs = entitiesList.Select(a => mapper.Map<RentalDTO>(a));
+            return DTOs;
         }
 
-        public Rental Add(Rental newRental)
+        public RentalDTO? GetRentalById(int id)
         {
-            if (newRental == null || newRental.EndDate < newRental.StartDate)
+            Rental? entity = new DAL.RentalDAL().GetById(id);
+            if (entity == null)
             {
                 return null;
             }
-            return rentalDAL.Add(newRental);
+
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<RentalMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            return mapper.Map<RentalDTO>(entity);
         }
 
-        public bool Update(int id, Rental updatedRental)
+        public bool UpdateRental(int id, RentalDTO rentalDTO)
         {
-            return rentalDAL.Update(id, updatedRental);
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<RentalMappingProfile>();
+            }, NullLoggerFactory.Instance);
+
+            IMapper mapper = config.CreateMapper();
+
+            Rental entity = mapper.Map<Rental>(rentalDTO);
+
+            return new DAL.RentalDAL().Update(id, entity);
         }
 
-        public bool Delete(int id)
+        public bool DeleteRental(int id)
         {
-            return rentalDAL.Delete(id);
+            return new DAL.RentalDAL().Delete(id);
         }
     }
 }

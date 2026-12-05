@@ -7,7 +7,7 @@ namespace DAL
 {
     public class RentalDAL
     {
-        public List<Rental> GetAll()
+        public List<Rental>? GetAll()
         {
             try
             {
@@ -23,7 +23,7 @@ namespace DAL
             }
         }
 
-        public Rental GetById(int id)
+        public Rental? GetById(int id)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace DAL
             }
         }
 
-        public Rental Add(Rental newRental)
+        public Rental? Add(Rental newRental)
         {
             try
             {
@@ -63,7 +63,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Rental existingRental = context.Rentals.Find(id);
+                    Rental? existingRental = context.Rentals.Find(id);
                     if (existingRental == null)
                     {
                         return false;
@@ -91,7 +91,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Rental rental = context.Rentals.Find(id);
+                    Rental? rental = context.Rentals.Find(id);
                     if (rental == null)
                     {
                         return false;

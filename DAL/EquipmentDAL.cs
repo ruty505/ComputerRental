@@ -7,7 +7,7 @@ namespace DAL
 {
     public class EquipmentDAL
     {
-        public List<Equipment> GetAll()
+        public List<Equipment>? GetAll()
         {
             try
             {
@@ -23,7 +23,7 @@ namespace DAL
             }
         }
 
-        public Equipment GetById(int id)
+        public Equipment? GetById(int id)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace DAL
             }
         }
 
-        public Equipment Add(Equipment newEquipment)
+        public Equipment? Add(Equipment newEquipment)
         {
             try
             {
@@ -63,7 +63,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Equipment existingEquipment = context.Equipments.Find(id);
+                    Equipment? existingEquipment = context.Equipments.Find(id);
                     if (existingEquipment == null)
                     {
                         return false;
@@ -91,7 +91,7 @@ namespace DAL
             {
                 using (MyDbContext context = new MyDbContext())
                 {
-                    Equipment equipment = context.Equipments.Find(id);
+                    Equipment? equipment = context.Equipments.Find(id);
                     if (equipment == null)
                     {
                         return false;

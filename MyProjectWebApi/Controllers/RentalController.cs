@@ -1,5 +1,5 @@
-﻿using BL;
-using Entities;
+﻿using BLL;
+using DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MyProjectWebApi.Controllers
@@ -8,27 +8,22 @@ namespace MyProjectWebApi.Controllers
     [ApiController]
     public class RentalController : ControllerBase
     {
-        private readonly RentalBL rentalBL = new RentalBL();
+        RentalBL rentalBL = new RentalBL();
 
         // GET: api/Rental
         [HttpGet]
-        public ActionResult<IEnumerable<Rental>> Get()
+        public ActionResult<IEnumerable<RentalDTO>> Get()
         {
-            List<Rental> rentals = rentalBL.GetAll();
-            if (rentals == null)
-            {
-                //מחזיר סטטוס 500 ("שגיאת שרת")
-                return StatusCode(500);
-            }
+            IEnumerable<RentalDTO> rentals = rentalBL.GetAllRentals();
             //מחזיר סטטוס 200 ("הכל תקין")
             return Ok(rentals);
         }
 
         // GET api/Rental/5
         [HttpGet("{id}")]
-        public ActionResult<Rental> Get(int id)
+        public ActionResult<RentalDTO> Get(int id)
         {
-            Rental rental = rentalBL.GetById(id);
+            RentalDTO? rental = rentalBL.GetRentalById(id);
             if (rental == null)
             {
                 //מחזיר סטטוס 404 ("לא נמצא")
@@ -39,22 +34,22 @@ namespace MyProjectWebApi.Controllers
 
         // POST api/Rental
         [HttpPost]
-        public ActionResult<Rental> Post([FromBody] Rental newRental)
+        public IActionResult Post([FromBody] RentalDTO newRental)
         {
-            Rental created = rentalBL.Add(newRental);
-            if (created == null)
+            bool success = rentalBL.AddRental(newRental);
+            if (!success)
             {
                 //מחזיר סטטוס 400 ("הבקשה שגויה")
                 return BadRequest();
             }
-            return Ok(created);
+            return Ok();
         }
 
         // PUT api/Rental/5
         [HttpPut("{id}")]
-        public IActionResult Put(int id, [FromBody] Rental updatedRental)
+        public IActionResult Put(int id, [FromBody] RentalDTO updatedRental)
         {
-            bool success = rentalBL.Update(id, updatedRental);
+            bool success = rentalBL.UpdateRental(id, updatedRental);
             if (!success)
             {
                 return NotFound();
@@ -67,7 +62,7 @@ namespace MyProjectWebApi.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            bool success = rentalBL.Delete(id);
+            bool success = rentalBL.DeleteRental(id);
             if (!success)
             {
                 return NotFound();
