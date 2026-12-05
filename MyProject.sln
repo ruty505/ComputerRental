@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Entities", "Entities\Entiti
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOs", "DTOs\DTOs.csproj", "{CA9548D8-BA1B-4111-800E-20DD75C870C7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyProjectWPF", "MyProjectWPF\MyProjectWPF.csproj", "{E94B25D3-1605-43E7-B820-295603FC9D82}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{CA9548D8-BA1B-4111-800E-20DD75C870C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CA9548D8-BA1B-4111-800E-20DD75C870C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CA9548D8-BA1B-4111-800E-20DD75C870C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E94B25D3-1605-43E7-B820-295603FC9D82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E94B25D3-1605-43E7-B820-295603FC9D82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E94B25D3-1605-43E7-B820-295603FC9D82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E94B25D3-1605-43E7-B820-295603FC9D82}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
